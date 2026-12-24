@@ -20,29 +20,37 @@
 
     <section class="game-layout" aria-label="Sky Hopper game">
       <div class="intro">
-        <span class="eyebrow">READY, SET, FLAP!</span>
-        <h1>Take a little<br><span>trip through the sky.</span></h1>
-        <p>Keep your wings moving, dodge the pipes, and see how far your little bird can fly.</p>
-        <div class="tiny-perks"><span>☁️ Endless sky</span><span>⭐ High scores</span><span>🐤 Big fun</span></div>
+        <span class="eyebrow"><span class="eyebrow-spark">✦</span> YOUR NEXT LITTLE OBSESSION</span>
+        <h1>Little wings.<br><span>Big adventures.</span></h1>
+        <p>Meet your new feathered friend. Flap through the clouds, dodge the obstacles, and chase a brand-new high score.</p>
+        <div class="tiny-perks"><span>☁️ Endless skies</span><span>🏆 Beat your best</span><span>🐤 Easy to play</span></div><div class="quick-tip"><span class="tip-icon">✧</span><span><strong>One simple rule</strong> — tap to fly, let go to fall.</span></div>
       </div>
 
       <div class="game-card">
         <div class="game-heading">
-          <div><span class="live-dot"></span><span>SKY HOPPER</span></div>
-          <button id="sound-button" class="sound-button" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+          <div class="game-brand"><span class="live-dot"></span><span>SKY HOPPER <small>ARCADE</small></span></div>
+          <button id="sound-button" class="icon-button" type="button" aria-label="Mute sound" title="Toggle sound">♫</button>
+        </div>
+        <div class="score-strip">
+          <div class="score-box"><span>YOUR SCORE</span><strong id="current-score">0</strong></div>
+          <div class="score-box best-box"><span>PERSONAL BEST</span><strong id="best-score">0</strong></div>
         </div>
         <div class="canvas-wrap">
           <canvas id="game" width="480" height="640" aria-label="Sky Hopper game. Press Space, click, or tap to flap." role="img"></canvas>
           <div class="mobile-hint">TAP ANYWHERE TO FLAP</div>
         </div>
+        <div class="game-controls">
+          <button id="pause-button" class="control-button secondary" type="button">Ⅱ <span>Pause</span></button>
+          <button id="restart-button" class="control-button primary" type="button">↻ <span>Restart</span></button>
+        </div>
         <div class="game-footer">
-          <span><kbd>SPACE</kbd> or <kbd>↑</kbd> to flap</span>
-          <span>BEST <strong id="best-score">0</strong></span>
+          <span><kbd>SPACE</kbd> / <kbd>↑</kbd> / TAP to flap</span>
+          <span>✦ KEEP FLYING ✦</span>
         </div>
       </div>
     </section>
 
-    <footer class="footer"><span>Made for curious minds and fearless little birds.</span><span>✿ SKY HOPPER ✿</span></footer>
+    <footer class="footer"><span>Made with ☁️ and a little bit of courage.</span><span>SKY HOPPER <i>✦</i> PLAY • FLY • REPEAT</span></footer>
   </main>
   <script src="game.js"></script>
 </body>
