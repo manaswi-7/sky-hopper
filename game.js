@@ -92,7 +92,7 @@
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
     // Put the first obstacle close enough to appear immediately engaging.
     // Keep a small safety margin on narrow screens so it never overlaps the bird.
-    addPipe(bird.x + 125, true);
+    addPipe(bird.x + 125);
     flap();
   }
 
@@ -171,9 +171,8 @@
       bird.y += bird.vy;
       bird.rotation = Math.min(1.15, Math.max(-0.48, bird.vy * 0.085));
 
-      // Keep every pole-to-pole gap identical to the regular original cadence.
-      // The only shortened gap is from the starting bird position to pole one.
-      const pipeSpacing = settings.pipeSpeed * settings.spawnEvery;
+      // Use one compact, fixed spacing for every obstacle throughout the run.
+      const pipeSpacing = 210;
       const lastPipe = pipes[pipes.length - 1];
       if (lastPipe && lastPipe.x <= W - pipeSpacing) {
         addPipe(lastPipe.x + pipeSpacing);
