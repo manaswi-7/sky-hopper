@@ -171,7 +171,14 @@
       bird.y += bird.vy;
       bird.rotation = Math.min(1.15, Math.max(-0.48, bird.vy * 0.085));
 
-      if (frame % settings.spawnEvery === 0) addPipe(W + 30);
+      // Keep obstacles at a consistent visible spacing. Do not spawn the next
+      // pipe at the far edge on a timer: on wide screens that creates a huge
+      // empty run after the opening pipe.
+      const lastPipe = pipes[pipes.length - 1];
+      const pipeSpacing = 330;
+      if (lastPipe && lastPipe.x < W - pipeSpacing) {
+        addPipe(lastPipe.x + pipeSpacing);
+      }
       for (const pipe of pipes) {
         pipe.x -= settings.pipeSpeed + Math.min(1.3, score * 0.025);
         if (!pipe.passed && pipe.x + settings.pipeWidth < bird.x) {
