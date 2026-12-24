@@ -27,7 +27,7 @@
   window.addEventListener("resize", resizeGameCanvas);
   if ("ResizeObserver" in window) new ResizeObserver(resizeGameCanvas).observe(canvas);
   requestAnimationFrame(resizeGameCanvas);
-  const settings = { gravity: 0.34, flap: -6.15, pipeSpeed: 2.65, gap: 166, pipeWidth: 76, spawnEvery: 94 };
+  const settings = { gravity: 0.34, flap: -6.15, pipeSpeed: 4.0, gap: 166, pipeWidth: 76, spawnEvery: 94 };
   let state = "ready";
   let score = 0;
   let best = Number(localStorage.getItem("skyHopperBest") || 0);
@@ -92,7 +92,7 @@
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
     // Put the first obstacle close enough to appear immediately engaging.
     // Keep a small safety margin on narrow screens so it never overlaps the bird.
-    addPipe(bird.x + 125);
+    addPipe(bird.x + 72);
     flap();
   }
 
@@ -172,7 +172,7 @@
       bird.rotation = Math.min(1.15, Math.max(-0.48, bird.vy * 0.085));
 
       // Use one compact, fixed spacing for every obstacle throughout the run.
-      const pipeSpacing = 210;
+      const pipeSpacing = 180;
       const lastPipe = pipes[pipes.length - 1];
       if (lastPipe && lastPipe.x <= W - pipeSpacing) {
         addPipe(lastPipe.x + pipeSpacing);
