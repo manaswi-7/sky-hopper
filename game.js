@@ -90,15 +90,16 @@
     scoreLabel.textContent = score;
     pauseButton.disabled = false;
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
-    // Give the bird a clear runway, and center the first gap on its starting height.
-    // This makes the opening obstacle reachable instead of spawning into a random collision.
-    addPipe(bird.x + 140, true);
+    // Give the bird a clear runway and a wider, guaranteed-safe opening gap.
+    // The first gap is wider than normal so the automatic starting flap cannot
+    // send the bird straight into either pipe before the player can react.
+    addPipe(bird.x + 200, true);
     flap();
   }
 
   function handleInput(event) {
     if (event && event.type === "keydown") {
-      if (event.code !== "Space" && event.code !== "ArrowUp" && event.code !== "KeyW") return;
+      if (event.code !== "Space" && event.code !== "Enter" && event.code !== "ArrowUp" && event.code !== "KeyW") return;
       event.preventDefault();
       if (event.repeat) return;
     }
@@ -130,7 +131,7 @@
 
   function addPipe(x, first = false) {
     const margin = 88;
-    const gap = Math.max(135, settings.gap - Math.floor(score / 8) * 3);
+    const gap = first ? 220 : Math.max(135, settings.gap - Math.floor(score / 8) * 3);
     // Make the opening obstacle both close and fair: center its gap around
     // the bird’s starting flight height instead of choosing a random height.
     const openingTop = bird.y - gap / 2;
