@@ -9,10 +9,24 @@
   const pauseButton = document.getElementById("pause-button");
   const restartButton = document.getElementById("restart-button");
 
-  const W = canvas.width;
-  const H = canvas.height;
-  const groundY = 570;
+  const H = 640;
+  let W = 480;
+  let groundY = 570;
+  function resizeGameCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    W = H * (rect.width / rect.height);
+    groundY = H * 0.89;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bird.x = W * 0.28;
+  }
   const bird = { x: 132, y: 285, vy: 0, rotation: 0, wing: 0 };
+  window.addEventListener("resize", resizeGameCanvas);
+  if ("ResizeObserver" in window) new ResizeObserver(resizeGameCanvas).observe(canvas);
+  requestAnimationFrame(resizeGameCanvas);
   const settings = { gravity: 0.34, flap: -6.15, pipeSpeed: 2.65, gap: 166, pipeWidth: 76, spawnEvery: 94 };
   let state = "ready";
   let score = 0;
@@ -68,7 +82,7 @@
     score = 0;
     pipes = [];
     particles = [];
-    bird.y = 285;
+    bird.y = H * 0.445;
     bird.vy = 0;
     bird.rotation = 0;
     frame = 0;
@@ -143,7 +157,7 @@
     bird.wing += 0.22;
 
     if (state === "ready") {
-      bird.y = 285 + Math.sin(frame * 0.055) * 9;
+      bird.y = H * 0.445 + Math.sin(frame * 0.055) * 9;
       bird.rotation = Math.sin(frame * 0.055) * 0.045;
     } else if (state === "playing") {
       bird.vy += settings.gravity;
@@ -197,16 +211,16 @@
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, "#71d7f3"); sky.addColorStop(0.68, "#c1f1f7"); sky.addColorStop(1, "#e7f8dc");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = "rgba(255,244,181,.85)"; ctx.beginPath(); ctx.arc(385, 92, 37, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.beginPath(); ctx.arc(385, 92, 49, 0, Math.PI * 2); ctx.fill();
-    cloud(65 - worldOffset * .23 % 570, 120, .9);
-    cloud(320 - worldOffset * .18 % 590, 215, .72);
-    cloud(185 - worldOffset * .15 % 600, 65, .55);
+    ctx.fillStyle = "rgba(255,244,181,.85)"; ctx.beginPath(); ctx.arc(W * .82, 92, 37, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.beginPath(); ctx.arc(W * .82, 92, 49, 0, Math.PI * 2); ctx.fill();
+    cloud((W * .14 - worldOffset * .23) % (W + 90), 120, .9);
+    cloud((W * .58 - worldOffset * .18) % (W + 90), 215, .72);
+    cloud((W * .82 - worldOffset * .15) % (W + 90), 65, .55);
 
     ctx.fillStyle = "#a9e6b7";
-    ctx.beginPath(); ctx.moveTo(0, 460); ctx.quadraticCurveTo(100, 365, 205, 460); ctx.quadraticCurveTo(330, 345, 480, 450); ctx.lineTo(480, groundY); ctx.lineTo(0, groundY); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, H * .72); ctx.quadraticCurveTo(W * .22, H * .55, W * .43, H * .72); ctx.quadraticCurveTo(W * .72, H * .53, W, H * .70); ctx.lineTo(W, groundY); ctx.lineTo(0, groundY); ctx.fill();
     ctx.fillStyle = "#83d6a1";
-    ctx.beginPath(); ctx.moveTo(0, 500); ctx.quadraticCurveTo(120, 415, 245, 500); ctx.quadraticCurveTo(360, 420, 480, 490); ctx.lineTo(480, groundY); ctx.lineTo(0, groundY); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, H * .78); ctx.quadraticCurveTo(W * .25, H * .64, W * .5, H * .78); ctx.quadraticCurveTo(W * .77, H * .64, W, H * .77); ctx.lineTo(W, groundY); ctx.lineTo(0, groundY); ctx.fill();
   }
 
   function drawPipe(pipe) {
@@ -334,15 +348,18 @@
       ctx.fillStyle = "rgba(48,105,125,.75)"; ctx.font = "800 13px Nunito, sans-serif";
       ctx.fillText("FLAP YOUR WINGS AND DODGE THE PIPES", W / 2, 425);
     } else if (state === "over") {
-      roundedRect(55, 170, 370, 285, 24);
+      const panelW = Math.min(370, W * .82);
+      const panelX = (W - panelW) / 2;
+      roundedRect(panelX, 170, panelW, 285, 24);
       ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fill();
       ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3; ctx.stroke();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillStyle = "#f0a34a"; ctx.font = "900 15px Nunito, sans-serif"; ctx.fillText("WHOOPS! NICE TRY", W / 2, 210);
       ctx.fillStyle = "#31566b"; ctx.font = "900 37px Nunito, sans-serif"; ctx.fillText("Game over", W / 2, 258);
-      ctx.fillStyle = "#7e9baa"; ctx.font = "800 13px Nunito, sans-serif"; ctx.fillText("YOUR SCORE", 165, 315); ctx.fillText("BEST", 315, 315);
-      ctx.fillStyle = "#3d9eb7"; ctx.font = "900 32px Nunito, sans-serif"; ctx.fillText(String(score), 165, 350); ctx.fillText(String(best), 315, 350);
-      roundedRect(125, 385, 230, 50, 25); ctx.fillStyle = "#ffb94f"; ctx.fill();
+      ctx.fillStyle = "#7e9baa"; ctx.font = "800 13px Nunito, sans-serif"; ctx.fillText("YOUR SCORE", W / 2 - 75, 315); ctx.fillText("BEST", W / 2 + 75, 315);
+      ctx.fillStyle = "#3d9eb7"; ctx.font = "900 32px Nunito, sans-serif"; ctx.fillText(String(score), W / 2 - 75, 350); ctx.fillText(String(best), W / 2 + 75, 350);
+      const playW = Math.min(230, panelW * .72);
+      roundedRect(W / 2 - playW / 2, 385, playW, 50, 25); ctx.fillStyle = "#ffb94f"; ctx.fill();
       ctx.fillStyle = "#694c28"; ctx.font = "900 14px Nunito, sans-serif"; ctx.fillText("PLAY AGAIN  ↻", W / 2, 410);
     }
   }
