@@ -104,7 +104,10 @@
       if (event.repeat) return;
     }
     if (state === "ready" || state === "over") startGame();
-    else if (state === "playing") flap();
+    else if (state === "paused") {
+      state = "playing";
+      pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
+    } else if (state === "playing") flap();
   }
 
   canvas.addEventListener("pointerdown", handleInput);
@@ -348,7 +351,7 @@
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "900 39px Nunito, sans-serif";
       ctx.fillStyle = "#fff"; ctx.fillText("Paused", W / 2, 305);
-      drawPill("TAP RESUME WHEN YOU'RE READY", W / 2, 370, 270);
+      drawPill("TAP OR PRESS SPACE TO RESUME", W / 2, 370, 270);
     } else if (state === "ready") {
       drawPill("YOUR LITTLE ADVENTURE", W / 2, 170, 210);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
