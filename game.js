@@ -1,0 +1,313 @@
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const bestLabel = document.getElementById("best-score");
+  const soundButton = document.getElementById("sound-button");
+
+  const W = canvas.width;
+  const H = canvas.height;
+  const groundY = 570;
+  const bird = { x: 132, y: 285, vy: 0, rotation: 0, wing: 0 };
+  const settings = { gravity: 0.34, flap: -6.15, pipeSpeed: 2.65, gap: 166, pipeWidth: 76, spawnEvery: 94 };
+  let state = "ready";
+  let score = 0;
+  let best = Number(localStorage.getItem("skyHopperBest") || 0);
+  let pipes = [];
+  let particles = [];
+  let frame = 0;
+  let worldOffset = 0;
+  let soundOn = true;
+  let audioContext = null;
+  let lastTime = 0;
+  let accumulator = 0;
+  const STEP = 1000 / 60;
+
+  bestLabel.textContent = best;
+
+  function audio() {
+    if (!soundOn) return null;
+    try {
+      if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === "suspended") audioContext.resume();
+      return audioContext;
+    } catch (_) { return null; }
+  }
+
+  function tone(freq, duration, type = "sine", volume = 0.045, endFreq = freq) {
+    const ac = audio();
+    if (!ac) return;
+    const oscillator = ac.createOscillator();
+    const gain = ac.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(freq, ac.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), ac.currentTime + duration);
+    gain.gain.setValueAtTime(volume, ac.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(ac.destination);
+    oscillator.start();
+    oscillator.stop(ac.currentTime + duration);
+  }
+
+  function flap() {
+    bird.vy = settings.flap;
+    bird.rotation = -0.35;
+    bird.wing = 1;
+    tone(520, 0.09, "sine", 0.035, 760);
+    for (let i = 0; i < 4; i++) particles.push({ x: bird.x - 15, y: bird.y + 7, vx: -Math.random() * 1.7 - 0.5, vy: Math.random() * 2 - 1, life: 22, color: "#ffffff", size: 3 + Math.random() * 3 });
+  }
+
+  function startGame() {
+    score = 0;
+    pipes = [];
+    particles = [];
+    bird.y = 285;
+    bird.vy = 0;
+    bird.rotation = 0;
+    frame = 0;
+    state = "playing";
+    addPipe(W + 35);
+    flap();
+  }
+
+  function handleInput(event) {
+    if (event && event.type === "keydown") {
+      if (event.code !== "Space" && event.code !== "ArrowUp" && event.code !== "KeyW") return;
+      event.preventDefault();
+      if (event.repeat) return;
+    }
+    if (state === "ready" || state === "over") startGame();
+    else if (state === "playing") flap();
+  }
+
+  canvas.addEventListener("pointerdown", handleInput);
+  window.addEventListener("keydown", handleInput);
+  soundButton.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundButton.textContent = soundOn ? "🔊" : "🔇";
+    soundButton.setAttribute("aria-label", soundOn ? "Mute sound" : "Enable sound");
+    if (soundOn) tone(660, 0.08);
+  });
+
+  function addPipe(x) {
+    const margin = 88;
+    const gap = Math.max(135, settings.gap - Math.floor(score / 8) * 3);
+    const topHeight = margin + Math.random() * (groundY - gap - margin * 2);
+    pipes.push({ x, top: topHeight, gap, passed: false });
+  }
+
+  function endGame() {
+    if (state !== "playing") return;
+    state = "over";
+    tone(240, 0.22, "triangle", 0.06, 95);
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const speed = 1 + Math.random() * 3;
+      particles.push({ x: bird.x, y: bird.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, life: 35 + Math.random() * 15, color: ["#fff0a6", "#ffffff", "#ffbf86"][i % 3], size: 3 + Math.random() * 4 });
+    }
+    if (score > best) {
+      best = score;
+      localStorage.setItem("skyHopperBest", String(best));
+      bestLabel.textContent = best;
+    }
+  }
+
+  function update() {
+    frame++;
+    worldOffset = (worldOffset + (state === "playing" ? settings.pipeSpeed : 0.65)) % W;
+    bird.wing += 0.22;
+
+    if (state === "ready") {
+      bird.y = 285 + Math.sin(frame * 0.055) * 9;
+      bird.rotation = Math.sin(frame * 0.055) * 0.045;
+    } else if (state === "playing") {
+      bird.vy += settings.gravity;
+      bird.y += bird.vy;
+      bird.rotation = Math.min(1.15, Math.max(-0.48, bird.vy * 0.085));
+
+      if (frame % settings.spawnEvery === 0) addPipe(W + 30);
+      for (const pipe of pipes) {
+        pipe.x -= settings.pipeSpeed + Math.min(1.3, score * 0.025);
+        if (!pipe.passed && pipe.x + settings.pipeWidth < bird.x) {
+          pipe.passed = true;
+          score++;
+          tone(790, 0.12, "sine", 0.04, 1050);
+        }
+        const bx = bird.x, by = bird.y, r = 15;
+        const withinX = bx + r > pipe.x && bx - r < pipe.x + settings.pipeWidth;
+        if (withinX && (by - r < pipe.top || by + r > pipe.top + pipe.gap)) endGame();
+      }
+      pipes = pipes.filter(p => p.x + settings.pipeWidth > -10);
+      if (bird.y + 15 >= groundY || bird.y - 15 <= 0) endGame();
+    } else if (state === "over") {
+      bird.vy += 0.38;
+      bird.y = Math.min(groundY - 16, bird.y + bird.vy);
+      bird.rotation = Math.min(1.35, bird.rotation + 0.035);
+    }
+
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.life--;
+    }
+  }
+
+  function roundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function cloud(x, y, scale = 1) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(255,255,255,.82)";
+    ctx.beginPath();
+    ctx.arc(0, 8, 17, Math.PI * .5, Math.PI * 1.5);
+    ctx.arc(19, -2, 20, Math.PI, Math.PI * 1.9);
+    ctx.arc(42, 7, 15, Math.PI * 1.15, Math.PI * .15);
+    ctx.lineTo(0, 23); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawBackground() {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#71d7f3"); sky.addColorStop(0.68, "#c1f1f7"); sky.addColorStop(1, "#e7f8dc");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,244,181,.85)"; ctx.beginPath(); ctx.arc(385, 92, 37, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.beginPath(); ctx.arc(385, 92, 49, 0, Math.PI * 2); ctx.fill();
+    cloud(65 - worldOffset * .23 % 570, 120, .9);
+    cloud(320 - worldOffset * .18 % 590, 215, .72);
+    cloud(185 - worldOffset * .15 % 600, 65, .55);
+
+    ctx.fillStyle = "#a9e6b7";
+    ctx.beginPath(); ctx.moveTo(0, 460); ctx.quadraticCurveTo(100, 365, 205, 460); ctx.quadraticCurveTo(330, 345, 480, 450); ctx.lineTo(480, groundY); ctx.lineTo(0, groundY); ctx.fill();
+    ctx.fillStyle = "#83d6a1";
+    ctx.beginPath(); ctx.moveTo(0, 500); ctx.quadraticCurveTo(120, 415, 245, 500); ctx.quadraticCurveTo(360, 420, 480, 490); ctx.lineTo(480, groundY); ctx.lineTo(0, groundY); ctx.fill();
+  }
+
+  function drawPipe(pipe) {
+    const x = pipe.x, w = settings.pipeWidth, bottomY = pipe.top + pipe.gap;
+    const gradient = ctx.createLinearGradient(x, 0, x + w, 0);
+    gradient.addColorStop(0, "#39ad73"); gradient.addColorStop(.25, "#70d88e"); gradient.addColorStop(1, "#299b69");
+    ctx.fillStyle = gradient;
+    ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3;
+    ctx.fillRect(x + 5, 0, w - 10, pipe.top - 19);
+    ctx.strokeRect(x + 5, -3, w - 10, pipe.top + 19);
+    roundedRect(x, pipe.top - 23, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.23)"; ctx.fillRect(x + 12, 7, 7, Math.max(0, pipe.top - 33));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x + 5, bottomY + 19, w - 10, groundY - bottomY);
+    ctx.strokeRect(x + 5, bottomY + 19, w - 10, groundY - bottomY);
+    roundedRect(x, bottomY, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.23)"; ctx.fillRect(x + 12, bottomY + 30, 7, Math.max(0, groundY - bottomY - 38));
+  }
+
+  function drawGround() {
+    ctx.fillStyle = "#f4d78c"; ctx.fillRect(0, groundY, W, H - groundY);
+    ctx.fillStyle = "#8edb83"; ctx.fillRect(0, groundY, W, 13);
+    ctx.fillStyle = "#6bc977"; ctx.fillRect(0, groundY, W, 5);
+    ctx.strokeStyle = "rgba(191,145,68,.22)"; ctx.lineWidth = 2;
+    for (let x = -(worldOffset % 34); x < W; x += 34) {
+      ctx.beginPath(); ctx.moveTo(x, groundY + 25); ctx.lineTo(x - 12, groundY + 34); ctx.stroke();
+    }
+  }
+
+  function drawBird() {
+    ctx.save(); ctx.translate(bird.x, bird.y); ctx.rotate(bird.rotation);
+    // Tail feathers
+    ctx.fillStyle = "#f4a94f"; ctx.beginPath(); ctx.moveTo(-17, 2); ctx.lineTo(-31, -6); ctx.lineTo(-28, 7); ctx.lineTo(-18, 10); ctx.fill();
+    // Body
+    const body = ctx.createLinearGradient(-15, -18, 17, 19);
+    body.addColorStop(0, "#ffe58b"); body.addColorStop(1, "#ffb94f");
+    ctx.fillStyle = body; ctx.strokeStyle = "#d9903e"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 0, 20, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Wing
+    ctx.save(); ctx.rotate(Math.sin(bird.wing) * .35);
+    ctx.fillStyle = "#f5a947"; ctx.strokeStyle = "#d9903e"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(-5, 5, 10, 7, -.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    // Eye
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(9, -7, 6.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#31475a"; ctx.beginPath(); ctx.arc(11, -7, 2.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(12, -8, 1, 0, Math.PI * 2); ctx.fill();
+    // Beak
+    ctx.fillStyle = "#ff8758"; ctx.strokeStyle = "#d86d4a"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(29, 4); ctx.lineTo(16, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawParticles() {
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / 35);
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPill(text, x, y, width) {
+    roundedRect(x - width / 2, y - 17, width, 34, 17);
+    ctx.fillStyle = "rgba(255,255,255,.82)"; ctx.fill();
+    ctx.fillStyle = "#4b8194"; ctx.font = "900 12px Nunito, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, x, y);
+  }
+
+  function drawOverlay() {
+    if (state === "playing") {
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.font = "900 43px Nunito, sans-serif";
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(43,111,129,.2)"; ctx.strokeText(String(score), W / 2, 42);
+      ctx.fillStyle = "#fff"; ctx.fillText(String(score), W / 2, 42);
+      return;
+    }
+
+    ctx.fillStyle = "rgba(34,83,105,.13)"; ctx.fillRect(0, 0, W, groundY);
+    if (state === "ready") {
+      drawPill("YOUR LITTLE ADVENTURE", W / 2, 170, 210);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 39px Nunito, sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(44,116,137,.16)";
+      ctx.strokeText("Sky Hopper", W / 2, 230);
+      ctx.fillStyle = "#fff"; ctx.fillText("Sky Hopper", W / 2, 230);
+      drawPill("TAP OR PRESS SPACE TO START", W / 2, 385, 260);
+      ctx.fillStyle = "rgba(48,105,125,.75)"; ctx.font = "800 13px Nunito, sans-serif";
+      ctx.fillText("FLAP YOUR WINGS AND DODGE THE PIPES", W / 2, 425);
+    } else if (state === "over") {
+      roundedRect(65, 180, 350, 250, 23);
+      ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f0a34a"; ctx.font = "900 15px Nunito, sans-serif"; ctx.fillText("WHOOPS! NICE TRY", W / 2, 220);
+      ctx.fillStyle = "#31566b"; ctx.font = "900 37px Nunito, sans-serif"; ctx.fillText("Game over", W / 2, 267);
+      ctx.fillStyle = "#7e9baa"; ctx.font = "800 13px Nunito, sans-serif"; ctx.fillText("YOUR SCORE", 165, 320); ctx.fillText("BEST", 315, 320);
+      ctx.fillStyle = "#3d9eb7"; ctx.font = "900 32px Nunito, sans-serif"; ctx.fillText(String(score), 165, 356); ctx.fillText(String(best), 315, 356);
+      roundedRect(135, 385, 210, 48, 24); ctx.fillStyle = "#ffb94f"; ctx.fill();
+      ctx.fillStyle = "#694c28"; ctx.font = "900 14px Nunito, sans-serif"; ctx.fillText("PLAY AGAIN  ↻", W / 2, 409);
+    }
+  }
+
+  function render() {
+    drawBackground();
+    for (const pipe of pipes) drawPipe(pipe);
+    drawGround();
+    drawParticles();
+    drawBird();
+    drawOverlay();
+  }
+
+  function loop(timestamp) {
+    if (!lastTime) lastTime = timestamp;
+    const delta = Math.min(100, timestamp - lastTime);
+    lastTime = timestamp;
+    accumulator += delta;
+    while (accumulator >= STEP) {
+      update();
+      accumulator -= STEP;
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && state === "playing") state = "ready";
+  });
+
+  requestAnimationFrame(loop);
+})();
