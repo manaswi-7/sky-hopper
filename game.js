@@ -90,8 +90,9 @@
     scoreLabel.textContent = score;
     pauseButton.disabled = false;
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
-    // Start the first obstacle within a fair, visible approach distance on wide screens.
-    addPipe(bird.x + Math.min(430, W * 0.46));
+    // Put the first obstacle close enough to appear immediately engaging.
+    // Keep a small safety margin on narrow screens so it never overlaps the bird.
+    addPipe(bird.x + Math.min(210, W * 0.38));
     flap();
   }
 
