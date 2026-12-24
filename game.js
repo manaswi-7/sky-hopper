@@ -122,6 +122,8 @@
   function endGame() {
     if (state !== "playing") return;
     state = "over";
+    pauseButton.disabled = true;
+    pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
     tone(240, 0.22, "triangle", 0.06, 95);
     for (let i = 0; i < 18; i++) {
       const a = Math.random() * Math.PI * 2;
