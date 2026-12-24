@@ -1,0 +1,59 @@
+:root {
+  font-family: "Nunito", system-ui, sans-serif;
+  color: #25445b;
+  background: #f4fbff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(255,255,255,.95) 0 5%, transparent 28%),
+    radial-gradient(ellipse at 88% 80%, rgba(183,235,255,.55), transparent 32%),
+    #f2faff;
+}
+button { font: inherit; }
+.page-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #deeff7; }
+.brand { color: #23465d; text-decoration: none; font-weight: 900; font-size: 21px; letter-spacing: -.7px; }
+.brand-mark { display: inline-grid; place-items: center; width: 29px; height: 29px; margin-right: 7px; border-radius: 10px; color: white; background: #ffb94f; }
+.top-note, .eyebrow { color: #69a2ba; font-size: 10px; font-weight: 900; letter-spacing: 2px; }
+.game-layout { min-height: 760px; display: grid; grid-template-columns: 1fr 490px; align-items: center; gap: 56px; padding: 48px 0 56px; }
+.intro { padding-left: 14px; }
+.eyebrow { display: inline-block; padding: 9px 13px; border-radius: 30px; background: #e2f5fc; color: #4595b4; }
+h1 { margin: 22px 0 17px; color: #24475e; font-size: clamp(42px, 5vw, 62px); line-height: 1.05; font-weight: 900; letter-spacing: -2.8px; }
+h1 span { color: #45b9d4; }
+.intro p { max-width: 390px; color: #718c9c; font-size: 16px; line-height: 1.8; font-weight: 700; }
+.tiny-perks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.tiny-perks span { padding: 9px 12px; border: 1px solid #deeff6; border-radius: 30px; background: rgba(255,255,255,.7); color: #638397; font-size: 12px; font-weight: 800; }
+.game-card { width: 100%; padding: 13px; border: 1px solid #e1f0f6; border-radius: 25px; background: white; box-shadow: 0 22px 65px rgba(66,139,166,.15), 0 4px 12px rgba(66,139,166,.06); }
+.game-heading, .game-footer { height: 38px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; color: #79a0b1; font-size: 10px; font-weight: 900; letter-spacing: 1.4px; }
+.live-dot { display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: #6ed3a0; box-shadow: 0 0 0 4px #e7f9ef; }
+.sound-button { width: 31px; height: 31px; padding: 0; border: 0; border-radius: 10px; background: #eef9fd; cursor: pointer; font-size: 15px; }
+.sound-button:hover { background: #ddf3fb; transform: translateY(-1px); }
+.canvas-wrap { position: relative; overflow: hidden; border-radius: 16px; background: #83dff6; line-height: 0; touch-action: manipulation; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; cursor: pointer; touch-action: manipulation; }
+.mobile-hint { display: none; position: absolute; bottom: 13px; left: 0; width: 100%; text-align: center; color: rgba(40,91,111,.62); font-size: 9px; font-weight: 900; letter-spacing: 1.5px; pointer-events: none; }
+.game-footer { height: 42px; color: #91aab6; font-size: 10px; letter-spacing: .4px; }
+.game-footer strong { margin-left: 5px; color: #4d91a9; }
+kbd { padding: 4px 6px; border: 1px solid #dcecf2; border-radius: 5px; background: #f5fafc; color: #64889a; font: inherit; font-size: 9px; }
+.footer { min-height: 65px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #deeff7; color: #9ab2bf; font-size: 11px; font-weight: 800; }
+.footer span:last-child { letter-spacing: 2px; color: #83b9ca; font-size: 9px; }
+@media (max-width: 850px) {
+  .game-layout { grid-template-columns: 1fr; gap: 28px; padding: 34px 0 42px; max-width: 490px; margin: auto; }
+  .intro { padding: 0 4px; text-align: center; }
+  h1 { font-size: clamp(38px, 9vw, 54px); }
+  .intro p { margin: auto; font-size: 14px; }
+  .tiny-perks { justify-content: center; margin-top: 18px; }
+}
+@media (max-width: 520px) {
+  .page-shell { width: min(100% - 24px, 430px); }
+  .topbar { height: 64px; }
+  .top-note { font-size: 8px; letter-spacing: 1px; }
+  .game-layout { padding-top: 27px; }
+  .game-card { padding: 8px; border-radius: 19px; }
+  .mobile-hint { display: block; }
+  .footer { gap: 10px; font-size: 9px; }
+}
