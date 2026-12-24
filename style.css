@@ -28,7 +28,7 @@ h1 span{color:#40b9d4}
 .live-dot{display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:50%;background:#6ed3a0;box-shadow:0 0 0 4px #e7f9ef}
 .icon-button{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid #e4f0f4;border-radius:10px;background:#f3fafc;color:#5c91a4;cursor:pointer;font-size:17px}
 .score-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 9px}
-.score-box{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:8px 10px;border:1px solid #e5f1f5;border-radius:10px;background:#f8fcfe}
+.score-box{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 10px;text-align:center;border:1px solid #e5f1f5;border-radius:10px;background:#f8fcfe}
 .score-box span{color:#8aa4b1;font-size:8px;font-weight:1000;letter-spacing:.6px}
 .score-box strong{color:#359fbb;font-size:18px;font-weight:1000;line-height:1;font-variant-numeric:tabular-nums}
 .best-box{background:#fffaf0;border-color:#f6edda}.best-box strong{color:#e7a744}
