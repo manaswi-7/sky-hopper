@@ -136,7 +136,7 @@
     // the bird’s starting flight height instead of choosing a random height.
     const openingTop = bird.y - gap / 2;
     const topHeight = first
-      ? Math.max(margin, Math.min(groundY - gap - margin, openingTop + (Math.random() * 24 - 12)))
+      ? Math.max(margin, Math.min(groundY - gap - margin, openingTop))
       : margin + Math.random() * (groundY - gap - margin * 2);
     pipes.push({ x, top: topHeight, gap, passed: false });
   }
@@ -173,7 +173,7 @@
       bird.rotation = Math.min(1.15, Math.max(-0.48, bird.vy * 0.085));
 
       // Use one compact, fixed spacing for every obstacle throughout the run.
-      const pipeSpacing = 155;
+      const pipeSpacing = 270;
       const lastPipe = pipes[pipes.length - 1];
       if (lastPipe && lastPipe.x <= W - pipeSpacing) {
         addPipe(lastPipe.x + pipeSpacing);
