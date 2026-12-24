@@ -4,7 +4,10 @@
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
   const bestLabel = document.getElementById("best-score");
+  const scoreLabel = document.getElementById("current-score");
   const soundButton = document.getElementById("sound-button");
+  const pauseButton = document.getElementById("pause-button");
+  const restartButton = document.getElementById("restart-button");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -25,6 +28,8 @@
   const STEP = 1000 / 60;
 
   bestLabel.textContent = best;
+  scoreLabel.textContent = score;
+  pauseButton.disabled = true;
 
   function audio() {
     if (!soundOn) return null;
@@ -68,6 +73,9 @@
     bird.rotation = 0;
     frame = 0;
     state = "playing";
+    scoreLabel.textContent = score;
+    pauseButton.disabled = false;
+    pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
     addPipe(W + 35);
     flap();
   }
@@ -86,10 +94,23 @@
   window.addEventListener("keydown", handleInput);
   soundButton.addEventListener("click", () => {
     soundOn = !soundOn;
-    soundButton.textContent = soundOn ? "🔊" : "🔇";
+    soundButton.textContent = soundOn ? "♫" : "♪";
     soundButton.setAttribute("aria-label", soundOn ? "Mute sound" : "Enable sound");
+    soundButton.title = soundOn ? "Mute sound" : "Enable sound";
     if (soundOn) tone(660, 0.08);
   });
+
+  pauseButton.addEventListener("click", () => {
+    if (state === "playing") {
+      state = "paused";
+      pauseButton.innerHTML = '▶ <span>Resume</span>';
+    } else if (state === "paused") {
+      state = "playing";
+      pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
+    }
+  });
+
+  restartButton.addEventListener("click", () => startGame());
 
   function addPipe(x) {
     const margin = 88;
@@ -116,7 +137,7 @@
 
   function update() {
     frame++;
-    worldOffset = (worldOffset + (state === "playing" ? settings.pipeSpeed : 0.65)) % W;
+    worldOffset = (worldOffset + (state === "playing" ? settings.pipeSpeed : state === "paused" ? 0 : 0.65)) % W;
     bird.wing += 0.22;
 
     if (state === "ready") {
@@ -133,6 +154,7 @@
         if (!pipe.passed && pipe.x + settings.pipeWidth < bird.x) {
           pipe.passed = true;
           score++;
+          scoreLabel.textContent = score;
           tone(790, 0.12, "sine", 0.04, 1050);
         }
         const bx = bird.x, by = bird.y, r = 15;
@@ -260,7 +282,13 @@
     }
 
     ctx.fillStyle = "rgba(34,83,105,.13)"; ctx.fillRect(0, 0, W, groundY);
-    if (state === "ready") {
+    if (state === "paused") {
+      drawPill("TAKE A BREATHER", W / 2, 250, 180);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "900 39px Nunito, sans-serif";
+      ctx.fillStyle = "#fff"; ctx.fillText("Paused", W / 2, 305);
+      drawPill("TAP RESUME WHEN YOU'RE READY", W / 2, 370, 270);
+    } else if (state === "ready") {
       drawPill("YOUR LITTLE ADVENTURE", W / 2, 170, 210);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "900 39px Nunito, sans-serif"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(44,116,137,.16)";
@@ -306,7 +334,10 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && state === "playing") state = "ready";
+    if (document.hidden && state === "playing") {
+      state = "paused";
+      pauseButton.innerHTML = '▶ <span>Resume</span>';
+    }
   });
 
   requestAnimationFrame(loop);
