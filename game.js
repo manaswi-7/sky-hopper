@@ -213,15 +213,21 @@
     gradient.addColorStop(0, "#39ad73"); gradient.addColorStop(.25, "#70d88e"); gradient.addColorStop(1, "#299b69");
     ctx.fillStyle = gradient;
     ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3;
-    ctx.fillRect(x + 5, 0, w - 10, pipe.top - 19);
-    ctx.strokeRect(x + 5, -3, w - 10, pipe.top + 19);
+    // Upper pipe: stop the shaft before its rim so the cap stays clean.
+    ctx.fillRect(x + 5, 0, w - 10, Math.max(0, pipe.top - 19));
+    ctx.strokeRect(x + 5, -3, w - 10, Math.max(0, pipe.top - 16));
     roundedRect(x, pipe.top - 23, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,.23)"; ctx.fillRect(x + 12, 7, 7, Math.max(0, pipe.top - 33));
+    ctx.fillStyle = "rgba(255,255,255,.23)";
+    ctx.fillRect(x + 12, 7, 7, Math.max(0, pipe.top - 29));
+
+    // Lower pipe: keep its shaft inside the ground and below the rim.
     ctx.fillStyle = gradient;
-    ctx.fillRect(x + 5, bottomY + 19, w - 10, groundY - bottomY);
-    ctx.strokeRect(x + 5, bottomY + 19, w - 10, groundY - bottomY);
+    const lowerHeight = Math.max(0, groundY - bottomY - 19);
+    ctx.fillRect(x + 5, bottomY + 19, w - 10, lowerHeight);
+    ctx.strokeRect(x + 5, bottomY + 19, w - 10, lowerHeight);
     roundedRect(x, bottomY, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,.23)"; ctx.fillRect(x + 12, bottomY + 30, 7, Math.max(0, groundY - bottomY - 38));
+    ctx.fillStyle = "rgba(255,255,255,.23)";
+    ctx.fillRect(x + 12, bottomY + 30, 7, Math.max(0, groundY - bottomY - 35));
   }
 
   function drawGround() {
@@ -298,16 +304,16 @@
       ctx.fillStyle = "rgba(48,105,125,.75)"; ctx.font = "800 13px Nunito, sans-serif";
       ctx.fillText("FLAP YOUR WINGS AND DODGE THE PIPES", W / 2, 425);
     } else if (state === "over") {
-      roundedRect(65, 180, 350, 250, 23);
-      ctx.fillStyle = "rgba(255,255,255,.94)"; ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 3; ctx.stroke();
+      roundedRect(55, 170, 370, 285, 24);
+      ctx.fillStyle = "rgba(255,255,255,.96)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 3; ctx.stroke();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillStyle = "#f0a34a"; ctx.font = "900 15px Nunito, sans-serif"; ctx.fillText("WHOOPS! NICE TRY", W / 2, 220);
-      ctx.fillStyle = "#31566b"; ctx.font = "900 37px Nunito, sans-serif"; ctx.fillText("Game over", W / 2, 267);
-      ctx.fillStyle = "#7e9baa"; ctx.font = "800 13px Nunito, sans-serif"; ctx.fillText("YOUR SCORE", 165, 320); ctx.fillText("BEST", 315, 320);
-      ctx.fillStyle = "#3d9eb7"; ctx.font = "900 32px Nunito, sans-serif"; ctx.fillText(String(score), 165, 356); ctx.fillText(String(best), 315, 356);
-      roundedRect(135, 385, 210, 48, 24); ctx.fillStyle = "#ffb94f"; ctx.fill();
-      ctx.fillStyle = "#694c28"; ctx.font = "900 14px Nunito, sans-serif"; ctx.fillText("PLAY AGAIN  ↻", W / 2, 409);
+      ctx.fillStyle = "#f0a34a"; ctx.font = "900 15px Nunito, sans-serif"; ctx.fillText("WHOOPS! NICE TRY", W / 2, 210);
+      ctx.fillStyle = "#31566b"; ctx.font = "900 37px Nunito, sans-serif"; ctx.fillText("Game over", W / 2, 258);
+      ctx.fillStyle = "#7e9baa"; ctx.font = "800 13px Nunito, sans-serif"; ctx.fillText("YOUR SCORE", 165, 315); ctx.fillText("BEST", 315, 315);
+      ctx.fillStyle = "#3d9eb7"; ctx.font = "900 32px Nunito, sans-serif"; ctx.fillText(String(score), 165, 350); ctx.fillText(String(best), 315, 350);
+      roundedRect(125, 385, 230, 50, 25); ctx.fillStyle = "#ffb94f"; ctx.fill();
+      ctx.fillStyle = "#694c28"; ctx.font = "900 14px Nunito, sans-serif"; ctx.fillText("PLAY AGAIN  ↻", W / 2, 410);
     }
   }
 
