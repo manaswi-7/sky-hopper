@@ -210,33 +210,54 @@
   }
 
   function drawPipe(pipe) {
-    const x = pipe.x, w = settings.pipeWidth, bottomY = pipe.top + pipe.gap;
+    const x = pipe.x, w = settings.pipeWidth, top = pipe.top, bottomY = top + pipe.gap;
     const gradient = ctx.createLinearGradient(x, 0, x + w, 0);
-    gradient.addColorStop(0, "#39ad73"); gradient.addColorStop(.25, "#70d88e"); gradient.addColorStop(1, "#299b69");
-    ctx.fillStyle = gradient;
-    ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3;
-    // Upper pipe: stop the shaft before its rim so the cap stays clean.
-    ctx.fillRect(x + 5, 0, w - 10, Math.max(0, pipe.top - 19));
-    // Draw only the two vertical shaft edges. A full strokeRect adds
-    // a stray bottom edge below the cap, creating the dangling green line.
-    ctx.beginPath();
-    ctx.moveTo(x + 5, 0);
-    ctx.lineTo(x + 5, pipe.top - 19);
-    ctx.moveTo(x + w - 5, 0);
-    ctx.lineTo(x + w - 5, pipe.top - 19);
-    ctx.stroke();
-    roundedRect(x, pipe.top - 23, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,.23)";
-    ctx.fillRect(x + 12, 7, 7, Math.max(0, pipe.top - 29));
+    gradient.addColorStop(0, "#299765");
+    gradient.addColorStop(.22, "#70d88e");
+    gradient.addColorStop(1, "#25895e");
 
-    // Lower pipe: keep its shaft inside the ground and below the rim.
+    // Upper shaft is clipped above the cap: no stray horizontal seam or line.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 5, 0, w - 10, Math.max(0, top - 23));
+    ctx.clip();
     ctx.fillStyle = gradient;
-    const lowerHeight = Math.max(0, groundY - bottomY - 19);
-    ctx.fillRect(x + 5, bottomY + 19, w - 10, lowerHeight);
-    ctx.strokeRect(x + 5, bottomY + 19, w - 10, lowerHeight);
-    roundedRect(x, bottomY, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "rgba(255,255,255,.23)";
-    ctx.fillRect(x + 12, bottomY + 30, 7, Math.max(0, groundY - bottomY - 35));
+    ctx.fillRect(x + 5, 0, w - 10, top);
+    ctx.strokeStyle = "#23895f";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 5, 0); ctx.lineTo(x + 5, top);
+    ctx.moveTo(x + w - 5, 0); ctx.lineTo(x + w - 5, top);
+    ctx.stroke();
+    ctx.restore();
+
+    // Cap is drawn last so its outline cleanly covers the shaft join.
+    roundedRect(x, top - 23, w, 25, 7);
+    ctx.fillStyle = "#55c982"; ctx.fill();
+    ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.24)";
+    ctx.fillRect(x + 12, 7, 7, Math.max(0, top - 32));
+
+    // Lower shaft and cap use the same clean, layered construction.
+    const lowerHeight = Math.max(0, groundY - bottomY - 23);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 5, bottomY + 25, w - 10, lowerHeight);
+    ctx.clip();
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x + 5, bottomY + 25, w - 10, lowerHeight + 3);
+    ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x + 5, bottomY + 25); ctx.lineTo(x + 5, groundY);
+    ctx.moveTo(x + w - 5, bottomY + 25); ctx.lineTo(x + w - 5, groundY);
+    ctx.stroke();
+    ctx.restore();
+
+    roundedRect(x, bottomY, w, 25, 7);
+    ctx.fillStyle = "#55c982"; ctx.fill();
+    ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.24)";
+    ctx.fillRect(x + 12, bottomY + 31, 7, Math.max(0, groundY - bottomY - 36));
   }
 
   function drawGround() {
