@@ -141,3 +141,59 @@ canvas { width: 100%; height: auto; }
 @media (min-width: 761px) {
   .game-card { width: min(100%, 570px); }
 }
+
+
+/* FINAL CENTERED ARCADE LAYOUT — override all earlier desktop rules */
+html, body { width: 100%; }
+body { overflow-x: hidden; }
+.page-shell {
+  width: min(100% - 40px, 1120px);
+  margin-inline: auto;
+}
+.game-layout {
+  width: 100%;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 26px !important;
+  padding: 38px 0 46px !important;
+  margin: 0 auto !important;
+}
+.game-layout > .intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0;
+  text-align: center;
+}
+.game-layout > .intro h1 { margin: 15px 0 12px; }
+.game-layout > .intro p { max-width: 600px; margin: 0 auto; }
+.game-layout > .intro .tiny-perks { justify-content: center; margin-top: 17px; }
+.game-layout > .intro .quick-tip { margin: 17px auto 0; }
+.game-layout > .game-card {
+  display: block;
+  float: none;
+  position: relative;
+  inset: auto;
+  flex: 0 1 auto;
+  width: min(620px, 100%);
+  max-width: 620px;
+  margin: 0 auto !important;
+  align-self: center !important;
+}
+.game-card .canvas-wrap,
+.game-card canvas { width: 100%; }
+.game-card canvas { height: auto; }
+.footer { width: 100%; }
+@media (max-width: 600px) {
+  .page-shell { width: min(100% - 24px, 500px); }
+  .game-layout { gap: 20px !important; padding: 26px 0 32px !important; }
+  .game-layout > .intro h1 { font-size: clamp(38px, 10vw, 52px); letter-spacing: -2px; }
+  .game-layout > .intro p { font-size: 14px; line-height: 1.65; }
+  .game-layout > .game-card { width: 100%; padding: 10px; }
+}
