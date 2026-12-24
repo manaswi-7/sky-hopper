@@ -92,7 +92,7 @@
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
     // Put the first obstacle close enough to appear immediately engaging.
     // Keep a small safety margin on narrow screens so it never overlaps the bird.
-    addPipe(bird.x + Math.min(210, W * 0.38));
+    addPipe(bird.x + 125, true);
     flap();
   }
 
@@ -128,10 +128,15 @@
 
   restartButton.addEventListener("click", () => startGame());
 
-  function addPipe(x) {
+  function addPipe(x, first = false) {
     const margin = 88;
     const gap = Math.max(135, settings.gap - Math.floor(score / 8) * 3);
-    const topHeight = margin + Math.random() * (groundY - gap - margin * 2);
+    // Make the opening obstacle both close and fair: center its gap around
+    // the bird’s starting flight height instead of choosing a random height.
+    const openingTop = bird.y - gap / 2;
+    const topHeight = first
+      ? Math.max(margin, Math.min(groundY - gap - margin, openingTop + (Math.random() * 24 - 12)))
+      : margin + Math.random() * (groundY - gap - margin * 2);
     pipes.push({ x, top: topHeight, gap, passed: false });
   }
 
