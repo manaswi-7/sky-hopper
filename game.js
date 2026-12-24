@@ -90,9 +90,9 @@
     scoreLabel.textContent = score;
     pauseButton.disabled = false;
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
-    // Put the first obstacle close enough to appear immediately engaging.
-    // Keep a small safety margin on narrow screens so it never overlaps the bird.
-    addPipe(bird.x + 42);
+    // Give the bird a clear runway, and center the first gap on its starting height.
+    // This makes the opening obstacle reachable instead of spawning into a random collision.
+    addPipe(bird.x + 140, true);
     flap();
   }
 
