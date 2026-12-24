@@ -49,30 +49,29 @@ kbd{padding:3px 5px;border:1px solid #deebf0;border-radius:5px;background:#f7fbf
 button:focus-visible,a:focus-visible{outline:3px solid #71cce1;outline-offset:3px}
 
 /* Desktop / laptop: immersive arcade presentation, not the mobile card layout. */
-/* Desktop: responsive landscape arcade. The game world expands with the actual viewport. */
+/* TRUE FULLSCREEN DESKTOP: canvas is the viewport, controls float above it. */
 @media (min-width:768px){
- html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
- body{background:#c7f0fa}
+ html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden}
+ body{background:#83dff6}
  .page-shell{width:100%;height:100dvh;max-width:none;margin:0}
  .topbar,.footer,.intro{display:none!important}
  .game-layout{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;margin:0;padding:0;display:block}
- .game-card{position:absolute;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(10px,1.5vh,20px) clamp(14px,2vw,34px);border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(5px,1vh,12px)}
- .game-heading,.score-strip,.canvas-wrap,.game-controls,.game-footer{width:100%;max-width:none}
- .game-heading{min-height:32px;padding:0 5px 4px;font-size:clamp(12px,1.1vw,16px)}
- .icon-button{width:40px;height:40px;flex-basis:40px;font-size:21px}
- .score-strip{gap:12px;margin:0}
- .score-box{padding:clamp(7px,1.2vh,14px) clamp(12px,1.4vw,22px);border-radius:13px}
- .score-box span{font-size:clamp(10px,.9vw,14px)}.score-box strong{font-size:clamp(20px,1.8vw,30px)}
- .canvas-wrap{min-height:0;height:100%;width:100%;border:0;border-radius:clamp(12px,1.4vw,22px);box-shadow:0 14px 48px #38829e20}
- canvas{display:block;width:100%;height:100%;aspect-ratio:auto;cursor:pointer;touch-action:manipulation}
+ .game-card{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:block}
+ .game-heading{position:absolute;z-index:3;top:clamp(12px,2vh,24px);left:clamp(14px,2vw,32px);right:clamp(14px,2vw,32px);height:42px;min-height:0;padding:0 4px;color:#2e687d;font-size:clamp(13px,1vw,17px);text-shadow:0 1px 2px #ffffff88}
+ .icon-button{width:42px;height:42px;flex-basis:42px;border-color:#ffffffa8;background:#ffffffd9;color:#367e97;font-size:21px}
+ .score-strip{position:absolute;z-index:3;top:clamp(62px,9vh,92px);left:50%;transform:translateX(-50%);width:min(560px,48vw);gap:12px;margin:0}
+ .score-box{padding:clamp(8px,1.2vh,14px) clamp(14px,1.4vw,22px);border:1px solid #ffffffc9;border-radius:14px;background:#ffffffdf;box-shadow:0 5px 22px #286f8520;backdrop-filter:blur(8px)}
+ .score-box span{font-size:clamp(10px,.8vw,14px)}.score-box strong{font-size:clamp(21px,1.8vw,31px)}
+ .canvas-wrap{position:absolute;z-index:1;inset:0;width:100vw;height:100dvh;min-height:0;overflow:hidden;border:0;border-radius:0;background:#83dff6;box-shadow:none}
+ canvas{display:block;width:100vw!important;height:100dvh!important;max-width:none;aspect-ratio:auto;cursor:pointer;touch-action:manipulation}
  .mobile-hint{display:none}
- .game-controls{gap:12px;margin:0}
- .control-button{min-height:clamp(38px,5vh,54px);border-radius:13px;font-size:clamp(14px,1.1vw,18px)}
- .control-button span{font-size:clamp(11px,.9vw,14px)}
- .game-footer{min-height:20px;padding:0 4px;font-size:clamp(9px,.7vw,12px)}
- kbd{font-size:inherit}
+ .game-controls{position:absolute;z-index:4;left:50%;bottom:clamp(16px,3vh,32px);transform:translateX(-50%);width:min(560px,48vw);gap:12px;margin:0}
+ .control-button{min-height:clamp(44px,5.5vh,58px);border:1px solid #ffffffa8;border-radius:14px;box-shadow:0 7px 24px #286f8522;font-size:clamp(15px,1vw,18px)}
+ .control-button.secondary{background:#ffffffdf;color:#416f82}
+ .game-footer{position:absolute;z-index:3;left:clamp(14px,2vw,32px);right:clamp(14px,2vw,32px);bottom:clamp(4px,1vh,10px);min-height:15px;padding:0;color:#376f8199;font-size:clamp(9px,.65vw,11px);pointer-events:none}
+ .game-footer span:last-child{color:#376f8199}
+ kbd{border-color:#ffffffa8;background:#ffffff9c;color:#376f81}
 }
-
 /* Tablet and mobile: retain the compact stacked portrait layout. */
 @media (max-width:767px){
  .page-shell{width:min(100% - 28px,500px)}
