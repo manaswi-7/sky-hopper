@@ -217,7 +217,14 @@
     ctx.strokeStyle = "#23895f"; ctx.lineWidth = 3;
     // Upper pipe: stop the shaft before its rim so the cap stays clean.
     ctx.fillRect(x + 5, 0, w - 10, Math.max(0, pipe.top - 19));
-    ctx.strokeRect(x + 5, -3, w - 10, Math.max(0, pipe.top - 16));
+    // Draw only the two vertical shaft edges. A full strokeRect adds
+    // a stray bottom edge below the cap, creating the dangling green line.
+    ctx.beginPath();
+    ctx.moveTo(x + 5, 0);
+    ctx.lineTo(x + 5, pipe.top - 19);
+    ctx.moveTo(x + w - 5, 0);
+    ctx.lineTo(x + w - 5, pipe.top - 19);
+    ctx.stroke();
     roundedRect(x, pipe.top - 23, w, 25, 7); ctx.fillStyle = "#55c982"; ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,.23)";
     ctx.fillRect(x + 12, 7, 7, Math.max(0, pipe.top - 29));
