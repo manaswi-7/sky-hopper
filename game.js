@@ -171,12 +171,11 @@
       bird.y += bird.vy;
       bird.rotation = Math.min(1.15, Math.max(-0.48, bird.vy * 0.085));
 
-      // Keep obstacles at a consistent visible spacing. Do not spawn the next
-      // pipe at the far edge on a timer: on wide screens that creates a huge
-      // empty run after the opening pipe.
+      // Keep every pole-to-pole gap identical to the regular original cadence.
+      // The only shortened gap is from the starting bird position to pole one.
+      const pipeSpacing = settings.pipeSpeed * settings.spawnEvery;
       const lastPipe = pipes[pipes.length - 1];
-      const pipeSpacing = 330;
-      if (lastPipe && lastPipe.x < W - pipeSpacing) {
+      if (lastPipe && lastPipe.x <= W - pipeSpacing) {
         addPipe(lastPipe.x + pipeSpacing);
       }
       for (const pipe of pipes) {
