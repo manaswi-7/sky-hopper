@@ -168,3 +168,71 @@ button:focus-visible,a:focus-visible { outline:3px solid #71cce1; outline-offset
   .control-button { min-height:30px; }
   .game-footer { min-height:17px; }
 }
+
+
+/* SKY HOPPER — desktop arcade stage */
+@media (min-width: 700px) {
+  html, body {
+    width:100%; height:100%; min-height:100%;
+    margin:0; overflow:hidden;
+  }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.98) 0%, rgba(239,250,255,.96) 43%, rgba(216,241,251,.98) 100%);
+  }
+  .page-shell { width:100%; max-width:none; height:100svh; min-height:0; margin:0; }
+  .topbar, .footer, .intro { display:none !important; }
+  .game-layout {
+    display:flex; align-items:center; justify-content:center;
+    width:100%; height:100svh; min-height:0;
+    margin:0; padding:18px 24px; gap:0;
+  }
+  .game-card {
+    flex:0 1 auto;
+    width:min(82vw, calc((100svh - 190px) * .75));
+    max-width:none; min-width:0; margin:0;
+    padding:12px; border-radius:22px;
+    background:rgba(255,255,255,.96);
+    box-shadow:0 28px 90px rgba(45,119,148,.18), 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .game-heading { min-height:34px; padding:0 5px 7px; font-size:12px; }
+  .game-brand small { font-size:9px; }
+  .icon-button { width:36px; height:36px; flex-basis:36px; font-size:19px; }
+  .score-strip { gap:10px; margin:2px 0 10px; }
+  .score-box { padding:10px 13px; border-radius:12px; }
+  .score-box span { font-size:10px; letter-spacing:.7px; }
+  .score-box strong { font-size:22px; }
+  .canvas-wrap { width:100%; border-radius:14px; }
+  canvas { display:block; width:100%; height:auto; aspect-ratio:3 / 4; }
+  .game-controls { gap:10px; margin-top:10px; }
+  .control-button { min-height:44px; border-radius:12px; font-size:16px; }
+  .control-button span { font-size:13px; }
+  .game-footer { min-height:25px; padding-top:5px; font-size:9px; }
+  kbd { font-size:9px; }
+}
+@media (min-width:700px) and (max-height:760px) {
+  .game-layout { padding:10px 18px; }
+  .game-card { width:min(82vw, calc((100svh - 172px) * .75)); padding:9px; }
+  .game-heading { min-height:28px; padding-bottom:4px; }
+  .icon-button { width:30px; height:30px; flex-basis:30px; }
+  .score-strip { margin:0 0 6px; gap:7px; }
+  .score-box { padding:7px 10px; }
+  .score-box span { font-size:9px; }
+  .score-box strong { font-size:19px; }
+  .game-controls { margin-top:6px; }
+  .control-button { min-height:36px; }
+  .game-footer { min-height:19px; font-size:8px; }
+}
+@media (min-width:700px) and (max-height:560px) {
+  .game-layout { padding:5px 12px; }
+  .game-card { width:min(78vw, calc((100svh - 128px) * .75)); padding:6px; }
+  .game-heading { min-height:22px; padding-bottom:2px; }
+  .icon-button { width:25px; height:25px; flex-basis:25px; }
+  .score-strip { margin:0 0 4px; }
+  .score-box { padding:4px 8px; }
+  .score-box span { font-size:8px; }
+  .score-box strong { font-size:16px; }
+  .game-controls { margin-top:4px; }
+  .control-button { min-height:28px; font-size:13px; }
+  .game-footer { min-height:15px; padding-top:2px; }
+}
