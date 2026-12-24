@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#79d9f5">
+  <meta name="description" content="Sky Hopper — a cheerful little flying adventure. Tap, flap, and see how far you can go!">
+  <title>Sky Hopper — A Little Flying Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Sky Hopper home"><span class="brand-mark">✦</span> sky hopper</a>
+      <span class="top-note">A LITTLE FLYING ADVENTURE</span>
+    </header>
+
+    <section class="game-layout" aria-label="Sky Hopper game">
+      <div class="intro">
+        <span class="eyebrow">READY, SET, FLAP!</span>
+        <h1>Take a little<br><span>trip through the sky.</span></h1>
+        <p>Keep your wings moving, dodge the pipes, and see how far your little bird can fly.</p>
+        <div class="tiny-perks"><span>☁️ Endless sky</span><span>⭐ High scores</span><span>🐤 Big fun</span></div>
+      </div>
+
+      <div class="game-card">
+        <div class="game-heading">
+          <div><span class="live-dot"></span><span>SKY HOPPER</span></div>
+          <button id="sound-button" class="sound-button" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="game" width="480" height="640" aria-label="Sky Hopper game. Press Space, click, or tap to flap." role="img"></canvas>
+          <div class="mobile-hint">TAP ANYWHERE TO FLAP</div>
+        </div>
+        <div class="game-footer">
+          <span><kbd>SPACE</kbd> or <kbd>↑</kbd> to flap</span>
+          <span>BEST <strong id="best-score">0</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer"><span>Made for curious minds and fearless little birds.</span><span>✿ SKY HOPPER ✿</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
