@@ -90,7 +90,8 @@
     scoreLabel.textContent = score;
     pauseButton.disabled = false;
     pauseButton.innerHTML = 'Ⅱ <span>Pause</span>';
-    addPipe(W + 35);
+    // Start the first obstacle within a fair, visible approach distance on wide screens.
+    addPipe(bird.x + Math.min(430, W * 0.46));
     flap();
   }
 
@@ -213,9 +214,13 @@
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = "rgba(255,244,181,.85)"; ctx.beginPath(); ctx.arc(W * .82, 92, 37, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.2)"; ctx.beginPath(); ctx.arc(W * .82, 92, 49, 0, Math.PI * 2); ctx.fill();
-    cloud((W * .14 - worldOffset * .23) % (W + 90), 120, .9);
-    cloud((W * .58 - worldOffset * .18) % (W + 90), 215, .72);
-    cloud((W * .82 - worldOffset * .15) % (W + 90), 65, .55);
+    // Wrap clouds smoothly across the full landscape instead of letting negative
+    // modulo values make them jump or bunch up at the left edge.
+    const cloudTrack = W + 150;
+    const wrapCloud = (start, speed) => ((start - worldOffset * speed) % cloudTrack + cloudTrack) % cloudTrack - 55;
+    cloud(wrapCloud(W * .14, .23), 120, .9);
+    cloud(wrapCloud(W * .58, .18), 215, .72);
+    cloud(wrapCloud(W * .82, .15), 65, .55);
 
     ctx.fillStyle = "#a9e6b7";
     ctx.beginPath(); ctx.moveTo(0, H * .72); ctx.quadraticCurveTo(W * .22, H * .55, W * .43, H * .72); ctx.quadraticCurveTo(W * .72, H * .53, W, H * .70); ctx.lineTo(W, groundY); ctx.lineTo(0, groundY); ctx.fill();
@@ -323,13 +328,7 @@
   }
 
   function drawOverlay() {
-    if (state === "playing") {
-      ctx.textAlign = "center"; ctx.textBaseline = "top";
-      ctx.font = "900 43px Nunito, sans-serif";
-      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(43,111,129,.2)"; ctx.strokeText(String(score), W / 2, 42);
-      ctx.fillStyle = "#fff"; ctx.fillText(String(score), W / 2, 42);
-      return;
-    }
+    if (state === "playing") return;
 
     ctx.fillStyle = "rgba(34,83,105,.13)"; ctx.fillRect(0, 0, W, groundY);
     if (state === "paused") {
