@@ -49,46 +49,31 @@ kbd{padding:3px 5px;border:1px solid #deebf0;border-radius:5px;background:#f7fbf
 button:focus-visible,a:focus-visible{outline:3px solid #71cce1;outline-offset:3px}
 
 /* Desktop / laptop: immersive arcade presentation, not the mobile card layout. */
+/* Desktop: responsive landscape arcade. The game world expands with the actual viewport. */
 @media (min-width:768px){
  html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
- body{background:radial-gradient(ellipse at 50% 46%,#fff 0%,#eaf8ff 56%,#dff4fc 100%)}
- .page-shell{width:100%;height:100svh;max-width:none;margin:0}
+ body{background:#c7f0fa}
+ .page-shell{width:100%;height:100dvh;max-width:none;margin:0}
  .topbar,.footer,.intro{display:none!important}
- .game-layout{width:100%;height:100svh;min-height:0;margin:0;padding:2svh 2vw;display:flex;align-items:center;justify-content:center}
- .game-card{width:min(94vw,calc((100dvh - 185px) * .75));max-width:94vw;height:auto;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;align-items:stretch;justify-content:center}
- .game-heading,.score-strip,.canvas-wrap,.game-controls,.game-footer{width:100%}
- .game-heading{min-height:34px;padding:0 4px 6px;font-size:12px}
- .icon-button{width:36px;height:36px;flex-basis:36px;font-size:19px}
- .score-strip{gap:10px;margin:2px 0 8px}
- .score-box{padding:9px 12px;border-radius:12px}
- .score-box span{font-size:10px}.score-box strong{font-size:21px}
- .canvas-wrap{width:100%;height:auto;aspect-ratio:3/4;max-width:none;border:0;border-radius:16px;box-shadow:0 18px 65px #38829e28}
- canvas{display:block;width:100%;height:100%;aspect-ratio:3/4}
- .game-controls{gap:10px;margin-top:8px}
- .control-button{min-height:40px;border-radius:12px;font-size:15px}
- .game-footer{min-height:22px;padding-top:4px;font-size:9px}
- kbd{font-size:9px}
-}
-@media (min-width:768px) and (max-height:720px){
- .game-card{height:98svh}
- .game-heading{min-height:27px;padding-bottom:3px}
- .score-strip{margin:0 0 5px}
- .score-box{padding:6px 10px}
- .game-card{width:min(94vw,calc((100dvh - 155px) * .75))}
- .game-controls{margin-top:5px}
- .control-button{min-height:32px}
- .game-footer{min-height:17px}
-}
-@media (min-width:768px) and (max-height:520px){
- .game-heading{min-height:22px}
- .icon-button{width:26px;height:26px;flex-basis:26px}
- .score-box{padding:4px 8px}
- .game-card{width:min(94vw,calc((100dvh - 130px) * .75))}
- .control-button{min-height:27px;font-size:13px}
- .game-footer{display:none}
+ .game-layout{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;margin:0;padding:0;display:block}
+ .game-card{position:absolute;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:clamp(10px,1.5vh,20px) clamp(14px,2vw,34px);border:0;border-radius:0;background:transparent;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:clamp(5px,1vh,12px)}
+ .game-heading,.score-strip,.canvas-wrap,.game-controls,.game-footer{width:100%;max-width:none}
+ .game-heading{min-height:32px;padding:0 5px 4px;font-size:clamp(12px,1.1vw,16px)}
+ .icon-button{width:40px;height:40px;flex-basis:40px;font-size:21px}
+ .score-strip{gap:12px;margin:0}
+ .score-box{padding:clamp(7px,1.2vh,14px) clamp(12px,1.4vw,22px);border-radius:13px}
+ .score-box span{font-size:clamp(10px,.9vw,14px)}.score-box strong{font-size:clamp(20px,1.8vw,30px)}
+ .canvas-wrap{min-height:0;height:100%;width:100%;border:0;border-radius:clamp(12px,1.4vw,22px);box-shadow:0 14px 48px #38829e20}
+ canvas{display:block;width:100%;height:100%;aspect-ratio:auto;cursor:pointer;touch-action:manipulation}
+ .mobile-hint{display:none}
+ .game-controls{gap:12px;margin:0}
+ .control-button{min-height:clamp(38px,5vh,54px);border-radius:13px;font-size:clamp(14px,1.1vw,18px)}
+ .control-button span{font-size:clamp(11px,.9vw,14px)}
+ .game-footer{min-height:20px;padding:0 4px;font-size:clamp(9px,.7vw,12px)}
+ kbd{font-size:inherit}
 }
 
-/* Tablet and mobile: retain the compact stacked page layout. */
+/* Tablet and mobile: retain the compact stacked portrait layout. */
 @media (max-width:767px){
  .page-shell{width:min(100% - 28px,500px)}
  .topbar{height:60px}
